@@ -32,6 +32,22 @@
             color: #ffffff;
             box-shadow: 0 10px 25px -10px rgba(15, 23, 42, 0.25);
         }
+        .banner-grupo-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+        .banner-grupo-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            min-width: 0;
+        }
+        .banner-grupo-acao {
+            flex-shrink: 0;
+        }
         .btn-grupo-wpp {
             background-color: #10b981;
             color: #ffffff !important;
@@ -109,8 +125,11 @@
             .container { padding-left: 12px; padding-right: 12px; }
             .navbar-brand { font-size: 1.05rem; }
 
-            .banner-grupo-repasse { padding: 10px 12px; border-radius: 12px; text-align: center; }
+            .banner-grupo-repasse { padding: 10px 12px; border-radius: 12px; }
+            .banner-grupo-inner { flex-direction: column; align-items: stretch; gap: 8px; text-align: center; }
+            .banner-grupo-info { justify-content: center; text-align: center; }
             .banner-grupo-repasse .texto-banner { font-size: 0.76rem; line-height: 1.35; }
+            .banner-grupo-acao { width: 100%; }
             .btn-grupo-wpp { width: 100%; justify-content: center; font-size: 0.78rem; padding: 7px 14px; }
             
             /* Ajuste dos botões de categorias no celular */
@@ -173,12 +192,12 @@
 
         <!-- Banner Destaque Integrado ao Layout -->
         <div id="box-banner-destaque" class="banner-grupo-repasse mb-3">
-            <div class="d-flex flex-column flex-md-row align-items-center justify-content-between gap-2 gap-md-3">
-                <div class="d-flex align-items-center gap-2 text-start">
+            <div class="banner-grupo-inner">
+                <div class="banner-grupo-info">
                     <span class="badge bg-warning text-dark rounded-pill px-2 py-1 fw-bold d-none d-sm-inline-block" style="font-size: 0.68rem;">REPASSE</span>
                     <span id="texto-banner-destaque" class="fw-medium small texto-banner mb-0">Meu nome é Ariel Coimbra, vou ser seu vendedor pessoal — pensou em Unidas, lembre de Ariel Coimbra!</span>
                 </div>
-                <div id="container-botao-banner" class="w-100 w-md-auto" style="flex-shrink: 0;">
+                <div id="container-botao-banner" class="banner-grupo-acao">
                     <a href="https://chat.whatsapp.com/GT8Vln7JuSaLSnzij94JlY" target="_blank" rel="noopener noreferrer" class="btn btn-grupo-wpp d-inline-flex align-items-center gap-1">
                         <i class="bi bi-whatsapp fs-6"></i> Entre no Grupo de Repasse
                     </a>
