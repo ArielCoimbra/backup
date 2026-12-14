@@ -240,7 +240,7 @@ function gerenciarBannerDestaque(frase, link) {
     if (elTexto) elTexto.innerText = fraseFinal;
     if (containerBotao) {
         containerBotao.innerHTML = `
-            <a href="${linkFinal}" target="_blank" rel="noopener noreferrer" class="btn btn-warning btn-sm fw-bold px-3 py-1 rounded-pill shadow-sm text-dark d-inline-flex align-items-center gap-1">
+            <a href="${linkFinal}" target="_blank" rel="noopener noreferrer" class="btn btn-grupo-wpp d-inline-flex align-items-center gap-1">
                 <i class="bi bi-whatsapp fs-6"></i> Entre no Grupo de Repasse
             </a>`;
     }
@@ -327,7 +327,7 @@ function renderizarProximoBloco() {
         
         const badgeNovidade = (carro.novidade && !esVendido) ? `<span class="tag-feature tag-feature-novidade">✨ NOVIDADE</span>` : '';
         const badgeBaixou = (carro.baixouPreco && !esVendido) ? `<span class="tag-feature tag-feature-baixou">🔥 BAIXOU</span>` : '';
-        const badgeVideo = (carro.videoUrl && !esVendido) ? `<span class="tag-feature" style="background:#dc2626; color:#fff;"><i class="bi bi-play-btn-fill"></i> VÍDEO</span>` : '';
+        const badgeVideo = (carro.videoUrl && !esVendido) ? `<span class="tag-feature tag-feature-video"><i class="bi bi-play-btn-fill"></i> VÍDEO</span>` : '';
         const badgeLaudo = (carro.laudoUrl && !esVendido) ? `<span class="tag-feature tag-feature-laudo"><i class="bi bi-file-earmark-check-fill"></i> LAUDO OK</span>` : '';
 
         // Botão "Postar" visível apenas se o modo postar estiver ativo
@@ -342,7 +342,12 @@ function renderizarProximoBloco() {
                 <div class="card-vehicle">
                     <div class="img-vehicle-wrapper">
                         <span class="tag-status ${classeStatus}">${textoStatus}</span>
-                        ${badgeNovidade} ${badgeBaixou} ${badgeVideo} ${badgeLaudo}
+                        <div class="tags-feature-stack">
+                            ${badgeNovidade}
+                            ${badgeBaixou}
+                            ${badgeVideo}
+                            ${badgeLaudo}
+                        </div>
                         <img src="${fotoUrl}" class="img-vehicle" loading="lazy" alt="${carro.modelo}" onerror="tratarImagemQuebrada(this)">
                     </div>
                     <div class="card-vehicle-body">
