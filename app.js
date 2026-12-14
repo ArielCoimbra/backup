@@ -1,8 +1,10 @@
 // URL de Exportação de Dados da Planilha do Google
 const urlPlanilha = 'https://docs.google.com/spreadsheets/d/1xzN1JBC-5Li7csrGOTDq_wADj0AOAafVfCtVYeo99eI/export?format=csv&gid=0';
+const urlPlanilhaEstoqueEdit = 'https://docs.google.com/spreadsheets/d/1xzN1JBC-5Li7csrGOTDq_wADj0AOAafVfCtVYeo99eI/gviz/tq?tqx=out:csv&sheet=ESTOQUE%20EDIT';
 
 // Estados Globais da Aplicação
 let todosOsCarros = []; 
+let carrosEstoqueEdit = {}; // Mapeados por placaReal (Coluna A da aba ESTOQUE EDIT)
 let listaFiltradaGlobal = [];
 let categoriaAtiva = 'todos';
 let filtroPrecoAtivo = 'todos';
@@ -26,6 +28,7 @@ document.addEventListener("DOMContentLoaded", () => {
     exibirSkeletonsIniciais();
     configurarEventosInterface();
     carregarEstoqueComCache();
+    carregarEstoqueEditComCache();
 });
 
 // Configuração de Eventos da Interface
@@ -85,7 +88,7 @@ function exibirSkeletonsIniciais() {
     container.innerHTML = htmlSkeleton;
 }
 
-// Mecanismo de Carregamento de Dados
+// Mecanismo de Carregamento de Dados (Aba Principal)
 async function carregarEstoqueComCache() {
     const agora = new Date().getTime();
     try {
@@ -99,6 +102,53 @@ async function carregarEstoqueComCache() {
             container.innerHTML = '<div class="text-center w-100 my-5 text-danger"><h6>⚠️ Falha ao carregar estoque. Verifique sua conexão.</h6></div>';
         }
     }
+}
+
+// Mecanismo de Carregamento da Aba ESTOQUE EDIT (Usada no Botão Postar)
+async function carregarEstoqueEditComCache() {
+    const agora = new Date().getTime();
+    try {
+        const resposta = await fetch(`${urlPlanilhaEstoqueEdit}&nocache=${agora}`);
+        if (!resposta.ok) return;
+        const textoCsv = await resposta.text();
+        parsearDadosEstoqueEdit(textoCsv);
+    } catch (erro) {
+        console.warn("Não foi possível carregar a aba ESTOQUE EDIT:", erro);
+    }
+}
+
+function parsearDadosEstoqueEdit(textoCsv) {
+    Papa.parse(textoCsv, {
+        skipEmptyLines: true,
+        complete: function(resultados) {
+            const lines = resultados.data;
+            if (!lines || lines.length <= 1) return;
+
+            const mapaEdit = {};
+            const linhasDados = lines.slice(1);
+
+            linhasDados.forEach((linha, index) => {
+                if (linha.length < 2 || !linha[1] || linha[1].trim() === "") return;
+
+                const placaKey = linha[0] ? linha[0].toUpperCase().trim() : '';
+                if (!placaKey) return;
+
+                const modeloTexto = linha[1].trim();
+                mapaEdit[placaKey] = {
+                    id: index,
+                    placaReal: placaKey, // Coluna A
+                    modelo: modeloTexto.replace(/novidade/i, '').replace(/baixou o preco/i, '').replace(/baixou/i, '').trim(), // Coluna B
+                    cor: linha[2] || 'N/I', // Coluna C
+                    km: formatarKM(linha[3]), // Coluna D
+                    fipe: linha[4] || 'N/A', // Coluna E
+                    valor: linha[5] || 'N/A', // Coluna F
+                    margem: linha[6] || 'N/I' // Coluna G
+                };
+            });
+
+            carrosEstoqueEdit = mapaEdit;
+        }
+    });
 }
 
 // Parser de Dados PapaParse
@@ -230,14 +280,23 @@ function gerenciarBannerDestaque(frase, link) {
     const box = document.getElementById('box-banner-destaque');
     if (!box) return;
 
+    const inner = document.getElementById('banner-grupo-inner');
+    const infoBox = document.getElementById('banner-grupo-info');
     const elTexto = document.getElementById('texto-banner-destaque');
     const containerBotao = document.getElementById('container-botao-banner');
     const linkFinal = (link && link.startsWith('http')) ? link : 'https://chat.whatsapp.com/GT8Vln7JuSaLSnzij94JlY';
-    const fraseFinal = (frase && frase !== "" && frase.toLowerCase() !== "null")
-        ? frase
-        : "Meu nome é Ariel Coimbra, vou ser seu vendedor pessoal — pensou em Unidas, lembre de Ariel Coimbra!";
+    const temFrasePlanilha = frase && frase !== "" && frase.toLowerCase() !== "null";
 
-    if (elTexto) elTexto.innerText = fraseFinal;
+    if (temFrasePlanilha) {
+        if (elTexto) elTexto.innerText = frase;
+        if (infoBox) infoBox.style.display = "flex";
+        if (inner) inner.classList.add("com-texto");
+    } else {
+        if (elTexto) elTexto.innerText = "";
+        if (infoBox) infoBox.style.display = "none";
+        if (inner) inner.classList.remove("com-texto");
+    }
+
     if (containerBotao) {
         containerBotao.innerHTML = `
             <a href="${linkFinal}" target="_blank" rel="noopener noreferrer" class="btn btn-grupo-wpp d-inline-flex align-items-center gap-1">
@@ -562,12 +621,13 @@ function desativarModoPostar() {
     processarEstoque();
 }
 
-// Funções do Gerador de Ofertas WhatsApp
+// Funções do Gerador de Ofertas WhatsApp (Dados da aba ESTOQUE EDIT)
 function abrirModalGeradorPost(idCarro) {
-    const carro = todosOsCarros.find(c => c.id === idCarro);
-    if (!carro) return;
+    const carroBase = todosOsCarros.find(c => c.id === idCarro);
+    if (!carroBase) return;
 
-    carroSelecionadoParaPost = carro;
+    const carroEditado = carrosEstoqueEdit[carroBase.placaReal];
+    carroSelecionadoParaPost = carroEditado ? { ...carroBase, ...carroEditado } : carroBase;
     tagPostSelecionada = "";
 
     document.getElementById('postFraseTopo').value = "";
