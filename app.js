@@ -11,9 +11,9 @@ let filtroPrecoAtivo = 'todos';
 let ordenarPorMargemAtivo = false;
 let termoPesquisa = '';
 
-// Variáveis para Hashes de Autenticação
-let hashSenhaMestre = ''; // Coluna L, Linha 3 (Modo Loja)
-let hashSenhaPostar = ''; // Coluna U, Linha 2 (Modo Postar)
+// Variáveis para Hashes de Autenticação (Coluna L3 e Coluna U2 da primeira aba)
+let hashSenhaMestre = '';
+let hashSenhaPostar = '';
 
 // Variavel do Carro em Foco para o Gerador de Post
 let carroSelecionadoParaPost = null;
@@ -96,12 +96,23 @@ async function carregarEstoqueComCache() {
         if (!resposta.ok) throw new Error("Erro ao consultar planilha");
         const textoCsv = await resposta.text();
         parsearDadosPlanilha(textoCsv);
+        atualizarIndicadorTempoReal();
     } catch (erro) {
         const container = document.getElementById('lista-carros');
         if (container) {
             container.innerHTML = '<div class="text-center w-100 my-5 text-danger"><h6>⚠️ Falha ao carregar estoque. Verifique sua conexão.</h6></div>';
         }
+        const txtAtualizacao = document.getElementById('texto-ultima-atualizacao');
+        if (txtAtualizacao) txtAtualizacao.innerText = 'Falha na sincronização';
     }
+}
+
+function atualizarIndicadorTempoReal() {
+    const txtAtualizacao = document.getElementById('texto-ultima-atualizacao');
+    if (!txtAtualizacao) return;
+    const agora = new Date();
+    const horaFormatada = agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    txtAtualizacao.innerText = `Estoque atualizado às ${horaFormatada}`;
 }
 
 // Mecanismo de Carregamento da Aba ESTOQUE EDIT (Usada no Botão Postar)
@@ -151,6 +162,15 @@ function parsearDadosEstoqueEdit(textoCsv) {
     });
 }
 
+// Normaliza o valor da célula de senha: se já for um hash SHA-256 (64 hex chars), usa direto; senão gera o SHA-256
+function obterHashSeguro(valorCelula) {
+    const limpo = valorCelula.trim();
+    if (/^[a-fA-F0-9]{64}$/.test(limpo)) {
+        return limpo.toLowerCase();
+    }
+    return CryptoJS.SHA256(limpo).toString();
+}
+
 // Parser de Dados PapaParse
 function parsearDadosPlanilha(textoCsv) {
     Papa.parse(textoCsv, {
@@ -171,7 +191,7 @@ function parsearDadosPlanilha(textoCsv) {
             if (lines.length > 1 && lines[1] && lines[1][20]) {
                 const valU2 = lines[1][20].trim();
                 if (valU2 !== "") {
-                    hashSenhaPostar = CryptoJS.SHA256(valU2).toString();
+                    hashSenhaPostar = obterHashSeguro(valU2);
                 }
             }
 
@@ -190,8 +210,8 @@ function parsearDadosPlanilha(textoCsv) {
             // Busca pela Senha Mestre do Modo Loja (Linha 3, Coluna L / índice 11)
             if (lines.length > 2 && lines[2] && lines[2][11]) {
                 const valL3 = lines[2][11].trim();
-                if (!valL3.startsWith('http')) {
-                    hashSenhaMestre = CryptoJS.SHA256(valL3).toString();
+                if (valL3 !== "" && !valL3.startsWith('http')) {
+                    hashSenhaMestre = obterHashSeguro(valL3);
                 }
             }
 
@@ -299,7 +319,7 @@ function gerenciarBannerDestaque(frase, link) {
 
     if (containerBotao) {
         containerBotao.innerHTML = `
-            <a href="${linkFinal}" target="_blank" rel="noopener noreferrer" class="btn btn-grupo-wpp d-inline-flex align-items-center gap-1">
+            <a href="${linkFinal}" target="_blank" rel="noopener noreferrer" class="btn btn-grupo-wpp d-inline-flex align-items-center gap-2">
                 <i class="bi bi-whatsapp fs-6"></i> Entre no Grupo de Repasse
             </a>`;
     }
@@ -547,8 +567,8 @@ function verificarSenhaLoja() {
     const digitada = document.getElementById('input-loja-senha').value.trim();
     if (!digitada) return alert('Digite a senha!');
     
-    const hashDigitado = CryptoJS.SHA256(digitada).toString();
-    if (hashDigitado === hashSenhaMestre) {
+    const hashDigitado = CryptoJS.SHA256(digitada).toString().toLowerCase();
+    if (hashSenhaMestre !== '' && hashDigitado === hashSenhaMestre) {
         localStorage.setItem('modoLojaPermitido', 'true');
         document.getElementById('etapa-loja-senha').style.display = 'none';
         document.getElementById('etapa-loja-placa').style.display = 'block';
@@ -599,7 +619,7 @@ function verificarSenhaPostar() {
     const digitada = document.getElementById('input-postar-senha').value.trim();
     if (!digitada) return alert('Digite a senha de postagem!');
 
-    const hashDigitado = CryptoJS.SHA256(digitada).toString();
+    const hashDigitado = CryptoJS.SHA256(digitada).toString().toLowerCase();
 
     if (hashSenhaPostar !== '' && hashDigitado === hashSenhaPostar) {
         localStorage.setItem('modoPostarPermitido', 'true');
@@ -678,8 +698,96 @@ function atualizarTextoGerado() {
 
 function copiarTextoPost() {
     const texto = document.getElementById('textoPostPronto').innerText;
+    const notificacao = document.getElementById('notificacaoPost');
     navigator.clipboard.writeText(texto).then(() => {
-        const notificacao = document.getElementById('notificacaoPost');
-        notificacao.innerText = "✓ Mensagem copiada com sucesso!";
+        notificacao.className = 'text-success text-center fw-bold small mt-2';
+        notificacao.innerText = "✓ Texto copiado com sucesso!";
     });
+}
+
+// Converte uma imagem em Blob PNG via Canvas para gravação simultânea na área de transferência
+async function converterImagemParaPngBlob(urlImagem) {
+    return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+            try {
+                const canvas = document.createElement('canvas');
+                canvas.width = img.naturalWidth || img.width;
+                canvas.height = img.naturalHeight || img.height;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0);
+                canvas.toBlob((blob) => {
+                    if (blob) resolve(blob);
+                    else reject(new Error('Falha ao gerar PNG'));
+                }, 'image/png');
+            } catch (e) {
+                reject(e);
+            }
+        };
+        img.onerror = () => reject(new Error('Erro ao carregar imagem com CORS'));
+        const separador = urlImagem.includes('?') ? '&' : '?';
+        img.src = `${urlImagem}${separador}cb=${Date.now()}`;
+    });
+}
+
+async function copiarImagemETextoPost() {
+    if (!carroSelecionadoParaPost) return;
+
+    const texto = document.getElementById('textoPostPronto').innerText;
+    const notificacao = document.getElementById('notificacaoPost');
+    const btn = document.getElementById('btn-copiar-imagem-texto');
+    const fotoOriginal = carroSelecionadoParaPost.fotoCapa;
+
+    if (!fotoOriginal || !fotoOriginal.startsWith('http')) {
+        await navigator.clipboard.writeText(texto);
+        notificacao.className = 'text-warning text-center fw-bold small mt-2';
+        notificacao.innerText = "⚠️ Veículo sem foto válida — apenas o texto foi copiado!";
+        return;
+    }
+
+    const urlFoto = converterLinkDrive(fotoOriginal);
+    const htmlOriginalBtn = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Preparando...';
+
+    try {
+        const pngBlob = await converterImagemParaPngBlob(urlFoto);
+
+        // No celular: usa gaveta nativa de compartilhamento (envia foto + legenda direto pro WhatsApp)
+        const ehMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+        if (ehMobile && navigator.canShare) {
+            const arquivo = new File([pngBlob], 'oferta-unidas.png', { type: 'image/png' });
+            if (navigator.canShare({ files: [arquivo] })) {
+                await navigator.share({
+                    files: [arquivo],
+                    text: texto
+                });
+                notificacao.className = 'text-success text-center fw-bold small mt-2';
+                notificacao.innerText = "✓ Compartilhado com foto e texto!";
+                return;
+            }
+        }
+
+        // No PC (Chrome / Edge): copia imagem PNG + texto simultaneamente para colar (Ctrl+V) no WhatsApp
+        if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+            const item = new ClipboardItem({
+                'image/png': pngBlob,
+                'text/plain': new Blob([texto], { type: 'text/plain' })
+            });
+            await navigator.clipboard.write([item]);
+            notificacao.className = 'text-success text-center fw-bold small mt-2';
+            notificacao.innerText = "✓ Foto + Texto copiados! Agora é só dar Ctrl+V no WhatsApp.";
+        } else {
+            throw new Error('ClipboardItem não suportado');
+        }
+    } catch (erro) {
+        // Fallback caso o Google Drive bloqueie CORS ou o navegador não suporte
+        await navigator.clipboard.writeText(texto);
+        notificacao.className = 'text-warning text-center fw-bold small mt-2';
+        notificacao.innerText = "⚠️ O navegador/Drive bloqueou a cópia direta da imagem — o texto já foi copiado!";
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = htmlOriginalBtn;
+    }
 }
