@@ -23,23 +23,27 @@
         .skeleton-text { height: 14px; margin-bottom: 8px; width: 80%; }
         .skeleton-text.short { width: 40%; }
 
-        /* Banner Destaque Integrado ao Layout */
+        /* Banner Destaque / Botão Grupo de Repasse */
         .banner-grupo-repasse {
-            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 16px;
-            padding: 12px 18px;
-            color: #ffffff;
-            box-shadow: 0 10px 25px -10px rgba(15, 23, 42, 0.25);
+            background: transparent;
+            border: none;
+            padding: 0;
+            box-shadow: none;
         }
         .banner-grupo-inner {
             display: flex;
             align-items: center;
-            justify-content: center;
-            gap: 16px;
+            justify-content: flex-end;
+            gap: 12px;
         }
         .banner-grupo-inner.com-texto {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 10px 16px;
+            color: #ffffff;
             justify-content: space-between;
+            box-shadow: 0 8px 20px -8px rgba(15, 23, 42, 0.25);
         }
         .banner-grupo-info {
             display: flex;
@@ -52,21 +56,37 @@
             flex-shrink: 0;
         }
         .btn-grupo-wpp {
-            background-color: #10b981;
-            color: #ffffff !important;
-            border: none;
+            background-color: #ffffff;
+            color: #0f172a !important;
+            border: 1px solid #cbd5e1;
             font-weight: 700;
-            font-size: 0.82rem;
-            padding: 8px 20px;
+            font-size: 0.8rem;
+            padding: 7px 16px;
             border-radius: 30px;
-            transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
-            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
             white-space: nowrap;
         }
+        .btn-grupo-wpp i {
+            color: #10b981;
+        }
         .btn-grupo-wpp:hover {
-            background-color: #059669;
+            background-color: #10b981;
+            border-color: #10b981;
+            color: #ffffff !important;
             transform: translateY(-1px);
-            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.4);
+            box-shadow: 0 6px 14px rgba(16, 185, 129, 0.28);
+        }
+        .btn-grupo-wpp:hover i {
+            color: #ffffff;
+        }
+        .banner-grupo-inner.com-texto .btn-grupo-wpp {
+            background-color: #10b981;
+            border-color: #10b981;
+            color: #ffffff !important;
+        }
+        .banner-grupo-inner.com-texto .btn-grupo-wpp i {
+            color: #ffffff;
         }
 
         /* Estilo dos Cards (PC) */
@@ -128,12 +148,12 @@
             .container { padding-left: 12px; padding-right: 12px; }
             .navbar-brand { font-size: 1.05rem; }
 
-            .banner-grupo-repasse { padding: 10px 12px; border-radius: 12px; }
             .banner-grupo-inner { flex-direction: column; align-items: stretch; gap: 8px; text-align: center; }
+            .banner-grupo-inner.com-texto { padding: 10px 12px; border-radius: 12px; }
             .banner-grupo-info { justify-content: center; text-align: center; }
             .banner-grupo-repasse .texto-banner { font-size: 0.76rem; line-height: 1.35; }
             .banner-grupo-acao { width: 100%; }
-            .btn-grupo-wpp { width: 100%; justify-content: center; font-size: 0.78rem; padding: 7px 14px; }
+            .btn-grupo-wpp { width: 100%; justify-content: center; font-size: 0.78rem; padding: 8px 14px; }
             
             /* Ajuste dos botões de categorias no celular */
             .filter-grid-container { gap: 5px; }
@@ -193,15 +213,15 @@
     <!-- Container Principal -->
     <div class="container my-3 my-md-4">
 
-        <!-- Banner Destaque Integrado ao Layout -->
-        <div id="box-banner-destaque" class="banner-grupo-repasse mb-3">
+        <!-- Banner / Botão Grupo de Repasse -->
+        <div id="box-banner-destaque" class="banner-grupo-repasse mb-2 mb-md-3">
             <div id="banner-grupo-inner" class="banner-grupo-inner">
                 <div id="banner-grupo-info" class="banner-grupo-info" style="display: none;">
                     <span class="badge bg-warning text-dark rounded-pill px-2 py-1 fw-bold d-none d-sm-inline-block" style="font-size: 0.68rem;">REPASSE</span>
                     <span id="texto-banner-destaque" class="fw-medium small texto-banner mb-0"></span>
                 </div>
                 <div id="container-botao-banner" class="banner-grupo-acao">
-                    <a href="https://chat.whatsapp.com/GT8Vln7JuSaLSnzij94JlY" target="_blank" rel="noopener noreferrer" class="btn btn-grupo-wpp d-inline-flex align-items-center gap-1">
+                    <a href="https://chat.whatsapp.com/GT8Vln7JuSaLSnzij94JlY" target="_blank" rel="noopener noreferrer" class="btn btn-grupo-wpp d-inline-flex align-items-center gap-2">
                         <i class="bi bi-whatsapp fs-6"></i> Entre no Grupo de Repasse
                     </a>
                 </div>
