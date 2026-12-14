@@ -2,13 +2,9 @@
 const urlPlanilha = 'https://docs.google.com/spreadsheets/d/1xzN1JBC-5Li7csrGOTDq_wADj0AOAafVfCtVYeo99eI/export?format=csv&gid=0';
 const urlPlanilhaEstoqueEdit = 'https://docs.google.com/spreadsheets/d/1xzN1JBC-5Li7csrGOTDq_wADj0AOAafVfCtVYeo99eI/gviz/tq?tqx=out:csv&sheet=ESTOQUE%20EDIT';
 
-// URL do Web App do Google Apps Script para listar pastas do Google Drive e escolher a capa 3/4 esquerda
-const urlAppsScriptFotos = 'https://script.google.com/macros/s/AKfycbzVq3NevyPp_vXdzOSwtobEY0FH0fCHVI419pcirq0LFs2xe0F-YIIPX0xt27qs0lU_Cg/exec';
-
 // Estados Globais da Aplicação
 let todosOsCarros = []; 
 let carrosEstoqueEdit = {}; // Mapeados por placaReal (Coluna A da aba ESTOQUE EDIT)
-let cachePastasDrive = {}; // Cache em memória das pastas já resolvidas
 let listaFiltradaGlobal = [];
 let categoriaAtiva = 'todos';
 let filtroPrecoAtivo = 'todos';
@@ -175,34 +171,6 @@ function obterHashSeguro(valorCelula) {
     return CryptoJS.SHA256(limpo).toString();
 }
 
-// Extrai o ID de uma pasta do Google Drive (ex: https://drive.google.com/drive/folders/ID_DA_PASTA)
-function extrairIdPastaDrive(link) {
-    if (!link || !link.includes('drive.google.com')) return '';
-    const matchFolders = link.match(/\/folders\/([a-zA-Z0-9_-]+)/);
-    if (matchFolders && matchFolders[1]) return matchFolders[1];
-    return '';
-}
-
-// Consulta o Apps Script para buscar a foto de capa (3/4 frontal esquerda) e todas as fotos da pasta
-async function buscarFotosDaPastaDrive(folderId) {
-    if (!folderId) return null;
-    if (cachePastasDrive[folderId]) return cachePastasDrive[folderId];
-    if (!urlAppsScriptFotos || !urlAppsScriptFotos.startsWith('http')) return null;
-
-    try {
-        const res = await fetch(`${urlAppsScriptFotos}?folderId=${encodeURIComponent(folderId)}`);
-        if (!res.ok) return null;
-        const dados = await res.json();
-        if (dados && (dados.capa || (dados.fotos && dados.fotos.length > 0))) {
-            cachePastasDrive[folderId] = dados;
-            return dados;
-        }
-    } catch (e) {
-        console.warn('Erro ao consultar pasta do Drive:', e);
-    }
-    return null;
-}
-
 // Parser de Dados PapaParse
 function parsearDadosPlanilha(textoCsv) {
     Papa.parse(textoCsv, {
@@ -267,10 +235,6 @@ function parsearDadosPlanilha(textoCsv) {
                 let linkVideoInput = (linha.length > 10 && linha[10] && linha[10].trim().startsWith('http')) ? linha[10].trim() : '';
                 let linkLaudoInput = (linha.length > 12 && linha[12] && linha[12].trim().startsWith('http')) ? linha[12].trim() : '';
 
-                const colIFoto = linha[8] ? linha[8].trim() : '';
-                const colJFotos = linha[9] ? linha[9].trim() : '';
-                const pastaId = extrairIdPastaDrive(colIFoto) || extrairIdPastaDrive(colJFotos);
-
                 // Mapeamento Direto das Colunas A até H
                 const carro = {
                     id: index,
@@ -284,10 +248,8 @@ function parsearDadosPlanilha(textoCsv) {
                     valorNumerico: converterPrecoParaNumero(linha[5]),
                     margem: linha[6] || 'N/I', // Coluna G
                     status: txtStatusH, // Coluna H
-                    fotoCapa: pastaId ? '' : colIFoto,
-                    fotosCarrossel: pastaId ? '' : colJFotos,
-                    pastaDriveId: pastaId,
-                    fotosPastaLista: [],
+                    fotoCapa: linha[8] ? linha[8].trim() : '',
+                    fotosCarrossel: linha[9] || '',
                     videoUrl: linkVideoInput,
                     descricao: linkVideoInput ? '' : (linha[10] || ''),
                     carroceria: identificarCarroceria(modeloTexto),
@@ -440,8 +402,7 @@ function renderizarProximoBloco() {
         const classeStatus = esVendido ? 'tag-status-vendido' : 'tag-status-disponivel';
         const textoStatus = esVendido ? 'RESERVADO' : 'DISPONÍVEL';
         
-        const placeholderUrl = 'https://placehold.co/600x400/0f172a/ffffff?text=ARIEL_UNIDAS';
-        const fotoUrl = (carro.fotoCapa && carro.fotoCapa.startsWith('http')) ? converterLinkDrive(carro.fotoCapa) : placeholderUrl;
+        const fotoUrl = carro.fotoCapa.startsWith('http') ? converterLinkDrive(carro.fotoCapa) : 'https://placehold.co/600x400/0f172a/ffffff?text=ARIEL_UNIDAS';
         
         const badgeNovidade = (carro.novidade && !esVendido) ? `<span class="tag-feature tag-feature-novidade">✨ NOVIDADE</span>` : '';
         const badgeBaixou = (carro.baixouPreco && !esVendido) ? `<span class="tag-feature tag-feature-baixou">🔥 BAIXOU</span>` : '';
@@ -466,7 +427,7 @@ function renderizarProximoBloco() {
                             ${badgeVideo}
                             ${badgeLaudo}
                         </div>
-                        <img id="img-card-${carro.id}" src="${fotoUrl}" class="img-vehicle" loading="lazy" alt="${carro.modelo}" onerror="tratarImagemQuebrada(this)">
+                        <img src="${fotoUrl}" class="img-vehicle" loading="lazy" alt="${carro.modelo}" onerror="tratarImagemQuebrada(this)">
                     </div>
                     <div class="card-vehicle-body">
                         <div>
@@ -490,18 +451,6 @@ function renderizarProximoBloco() {
             </div>
         `;
         container.insertAdjacentHTML('beforeend', cardHtml);
-
-        // Se o veículo usa link de pasta do Drive e ainda não carregou a capa 3/4 esquerda, busca agora
-        if (carro.pastaDriveId && !carro.fotoCapa) {
-            buscarFotosDaPastaDrive(carro.pastaDriveId).then(dados => {
-                if (dados && dados.capa) {
-                    carro.fotoCapa = dados.capa;
-                    carro.fotosPastaLista = dados.fotos || [dados.capa];
-                    const imgEl = document.getElementById(`img-card-${carro.id}`);
-                    if (imgEl) imgEl.src = dados.capa;
-                }
-            });
-        }
     }
     itensExibidosAtualmente = limite;
 }
@@ -512,14 +461,14 @@ function tratarImagemQuebrada(imagemElemento) {
 }
 
 function converterLinkDrive(link) {
-    if (link.includes('drive.google.com') && !link.includes('/folders/')) {
+    if (link.includes('drive.google.com')) {
         return 'https://lh3.googleusercontent.com/d/' + (link.includes('id=') ? link.split('id=')[1].split('&')[0] : link.split('/d/')[1].split('/')[0]);
     }
     return link;
 }
 
-// Modal de Detalhes (com suporte a Carrossel direto da Pasta do Drive)
-async function abrirModalDetalhesDirect(idCarro) {
+// Modal de Detalhes
+function abrirModalDetalhesDirect(idCarro) {
     const carro = todosOsCarros.find(c => c.id === idCarro);
     if (!carro) return;
 
@@ -556,13 +505,23 @@ async function abrirModalDetalhesDirect(idCarro) {
     }
 
     const containerFotos = document.getElementById('modalFotosContainer');
-    containerFotos.innerHTML = `
-        <div class="carousel-item active">
-            <div class="d-flex align-items-center justify-content-center bg-dark text-white rounded-3" style="height: 280px;">
-                <span class="spinner-border spinner-border-sm me-2"></span> Carregando fotos...
+    containerFotos.innerHTML = '';
+    
+    let arrFotos = [];
+    if (carro.fotoCapa !== '') arrFotos.push(carro.fotoCapa);
+    if (carro.fotosCarrossel !== '') {
+        arrFotos = arrFotos.concat(carro.fotosCarrossel.split(',').map(f => f.trim()).filter(f => f !== ''));
+    }
+    if (arrFotos.length === 0) arrFotos.push('https://placehold.co/600x400/0f172a/ffffff?text=ARIEL_UNIDAS');
+
+    arrFotos.forEach((foto, index) => {
+        const urlLimpa = converterLinkDrive(foto);
+        containerFotos.innerHTML += `
+            <div class="carousel-item ${index === 0 ? 'active' : ''}">
+                <img src="${urlLimpa}" class="modal-carousel-img" alt="Foto" onerror="tratarImagemQuebrada(this)">
             </div>
-        </div>
-    `;
+        `;
+    });
 
     document.getElementById('btn-compartilhar-nativo').onclick = function() {
         const payloadTexto = `🔥 Ficha de Repasse: *${carro.modelo}*\n💰 Valor de Lote: ${carro.valor}\n📈 Tabela FIPE: ${carro.fipe}\n🎨 Cor: ${carro.cor} | 🧭 KM: ${carro.km}\n\nConfira as imagens direto no catálogo completo!`;
@@ -584,40 +543,6 @@ async function abrirModalDetalhesDirect(idCarro) {
     }
 
     new bootstrap.Modal(document.getElementById('modalDetalhes')).show();
-
-    // Monta lista de fotos (da pasta do Drive ou dos links individuais)
-    let arrFotos = [];
-    if (carro.pastaDriveId) {
-        if (carro.fotosPastaLista && carro.fotosPastaLista.length > 0) {
-            arrFotos = [...carro.fotosPastaLista];
-        } else {
-            const dadosPasta = await buscarFotosDaPastaDrive(carro.pastaDriveId);
-            if (dadosPasta && dadosPasta.fotos && dadosPasta.fotos.length > 0) {
-                carro.fotoCapa = dadosPasta.capa;
-                carro.fotosPastaLista = dadosPasta.fotos;
-                arrFotos = [...dadosPasta.fotos];
-            }
-        }
-    } else {
-        if (carro.fotoCapa !== '') arrFotos.push(carro.fotoCapa);
-        if (carro.fotosCarrossel !== '') {
-            arrFotos = arrFotos.concat(carro.fotosCarrossel.split(',').map(f => f.trim()).filter(f => f !== ''));
-        }
-    }
-
-    if (arrFotos.length === 0) {
-        arrFotos.push('https://placehold.co/600x400/0f172a/ffffff?text=ARIEL_UNIDAS');
-    }
-
-    containerFotos.innerHTML = '';
-    arrFotos.forEach((foto, index) => {
-        const urlLimpa = converterLinkDrive(foto);
-        containerFotos.innerHTML += `
-            <div class="carousel-item ${index === 0 ? 'active' : ''}">
-                <img src="${urlLimpa}" class="modal-carousel-img" alt="Foto ${index + 1}" onerror="tratarImagemQuebrada(this)">
-            </div>
-        `;
-    });
 }
 
 // Funções do Menu Administrativo (3 Pontinhos)
