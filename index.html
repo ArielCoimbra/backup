@@ -114,3 +114,212 @@
         </div>
 
         <!-- Grid de Veículos: 2 Colunas no Celular / 4 Colunas no PC -->
+        <div id="lista-carros" class="row row-cols-2 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-2 g-md-3">
+            <!-- Os cards serão injetados via JavaScript -->
+        </div>
+    </div>
+
+    <!-- Botão Flutuante Discreto do WhatsApp -->
+    <a href="https://wa.me/5551986597751?text=Ol%C3%A1%20Ariel%20Coimbra%20da%20Unidas!%20Vim%20pelo%20cat%C3%A1logo%20de%20repasse%20e%20gostaria%20de%20consultar%20um%20ve%C3%ADculo." target="_blank" rel="noopener noreferrer" class="btn-whatsapp-flutuante" title="Falar com Ariel Coimbra no WhatsApp" aria-label="Falar no WhatsApp">
+        <i class="bi bi-whatsapp"></i>
+    </a>
+
+    <!-- Modal Endereço e Atendimento Pessoal -->
+    <div class="modal fade" id="modalEndereco" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 rounded-4 shadow">
+                <div class="modal-header bg-dark text-white rounded-top-4">
+                    <h5 class="modal-title fw-bold fs-6"><i class="bi bi-geo-alt-fill text-warning"></i> Localização e Atendimento</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="bg-light border rounded-3 p-3 mb-3">
+                        <span class="badge bg-primary mb-2">SEU VENDEDOR PESSOAL</span>
+                        <p class="fw-bold text-dark mb-1">Ariel Coimbra — Unidas</p>
+                        <p class="text-muted small mb-0">Pensou em Unidas, lembre de Ariel Coimbra!</p>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-secondary mb-1">ENDEREÇO DE ATENDIMENTO:</label>
+                        <p class="fw-semibold text-dark mb-1 small">Av. Cristóvão Colombo, 545 - Edif 7 - Independência, Porto Alegre - RS, 90035-153</p>
+                        <div class="alert alert-warning py-2 px-3 small mb-0 fw-semibold">
+                            <i class="bi bi-person-badge-fill"></i> Na recepção, pedir para falar com <strong>Ariel Coimbra da Unidas</strong>.
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <a href="https://www.google.com/maps/search/?api=1&query=Av.+Crist%C3%B3v%C3%A3o+Colombo%2C+545+-+Independ%C3%AAncia%2C+Porto+Alegre+-+RS%2C+90035-153" target="_blank" rel="noopener noreferrer" class="btn btn-primary fw-bold py-2 rounded-3 d-flex align-items-center justify-content-center gap-2">
+                            <i class="bi bi-map-fill"></i> Abrir no Google Maps
+                        </a>
+                        <a href="https://wa.me/5551986597751?text=Ol%C3%A1%20Ariel%20Coimbra%20da%20Unidas!%20Vi%20o%20cat%C3%A1logo%20de%20repasse%20e%20gostaria%20de%20falar%20com%20voc%C3%AA." target="_blank" rel="noopener noreferrer" class="btn btn-success fw-bold py-2 rounded-3 d-flex align-items-center justify-content-center gap-2">
+                            <i class="bi bi-whatsapp"></i> Whats Alternativo: (51) 98659-7751
+                        </a>
+                        <a href="https://chat.whatsapp.com/GT8Vln7JuSaLSnzij94JlY" target="_blank" rel="noopener noreferrer" class="btn btn-warning text-dark fw-bold py-2 rounded-3 d-flex align-items-center justify-content-center gap-2">
+                            <i class="bi bi-people-fill"></i> Entre no Grupo de Repasse
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 3 Pontinhos: Opções de Administração (Modo Loja & Postar) -->
+    <div class="modal fade" id="modalLoja" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 rounded-4 shadow">
+                <div class="modal-header bg-dark text-white rounded-top-4">
+                    <h5 class="modal-title fw-bold fs-6"><i class="bi bi-shield-lock-fill"></i> Painel Administrativo</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <!-- Nav Tabs para Modos -->
+                    <ul class="nav nav-pills nav-justified mb-3" id="adminTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active fw-bold small" id="tab-loja-btn" data-bs-toggle="pill" data-bs-target="#tab-loja" type="button">🏪 Modo Loja</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link fw-bold small" id="tab-postar-btn" data-bs-toggle="pill" data-bs-target="#tab-postar" type="button">📢 Modo Postar</button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content" id="adminTabsContent">
+                        <!-- Conteúdo Modo Loja -->
+                        <div class="tab-pane fade show active" id="tab-loja" role="tabpanel">
+                            <div id="etapa-loja-senha">
+                                <label class="form-label small fw-bold">Digite a Senha do Modo Loja:</label>
+                                <input type="password" id="input-loja-senha" class="form-control mb-2" placeholder="Senha mestre...">
+                                <button class="btn btn-dark w-100 fw-bold btn-sm rounded-3 py-2" id="btn-autenticar-loja">Acessar Modo Loja</button>
+                            </div>
+                            <div id="etapa-loja-placa" style="display: none;">
+                                <div class="alert alert-success py-2 small">✓ Modo Loja Ativo</div>
+                                <label class="form-label small fw-bold">Buscar Placa Completa:</label>
+                                <div class="input-group mb-3">
+                                    <input type="text" id="input-loja-placa" class="form-control text-uppercase" placeholder="Ex: ABC1D23">
+                                    <button class="btn btn-primary" id="btn-consultar-placa"><i class="bi bi-search"></i></button>
+                                </div>
+                                <div id="resultado-busca-loja"></div>
+                                <hr>
+                                <button class="btn btn-outline-danger w-100 btn-sm rounded-3" id="btn-desconectar-loja">Sair do Modo Loja</button>
+                            </div>
+                        </div>
+
+                        <!-- Conteúdo Modo Postar -->
+                        <div class="tab-pane fade" id="tab-postar" role="tabpanel">
+                            <div id="etapa-postar-senha">
+                                <label class="form-label small fw-bold">Digite a Senha de Postagem:</label>
+                                <input type="password" id="input-postar-senha" class="form-control mb-2" placeholder="Senha de postagem...">
+                                <button class="btn btn-success w-100 fw-bold btn-sm rounded-3 py-2" onclick="verificarSenhaPostar()">Ativar Botões de Postar</button>
+                            </div>
+                            <div id="etapa-postar-ativo" style="display: none;">
+                                <div class="alert alert-success py-2 small">✓ Modo Postar Ativado! Os botões "Postar" estão visíveis nos cards.</div>
+                                <button class="btn btn-outline-danger w-100 btn-sm rounded-3" onclick="desativarModoPostar()">Desativar Modo Postar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Gerador de Oferta WhatsApp -->
+    <div class="modal fade" id="modalGeradorPost" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 rounded-4 shadow">
+                <div class="modal-header bg-dark text-white rounded-top-4">
+                    <h5 class="modal-title fw-bold fs-6"><i class="bi bi-whatsapp text-success"></i> Gerador de Oferta WhatsApp</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small">Frase Personalizada do Topo (Opcional):</label>
+                        <input type="text" id="postFraseTopo" class="form-control form-control-sm" placeholder="Ex: Fala cliente! Dá uma olhada nessa oportunidade:" oninput="atualizarTextoGerado()">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small">Destaque da Mensagem:</label>
+                        <div class="d-flex gap-2">
+                            <button id="btn-tag-sem" class="btn btn-sm btn-primary btn-tag-post flex-fill" onclick="selecionarTagPost('', this)">Sem Destaque</button>
+                            <button class="btn btn-sm btn-outline-secondary btn-tag-post flex-fill" onclick="selecionarTagPost('⭐ NOVIDADE NA ÁREA! ⭐\n\n', this)">⭐ Novidade</button>
+                            <button class="btn btn-sm btn-outline-secondary btn-tag-post flex-fill" onclick="selecionarTagPost('🔥 BAIXOU DE PREÇO! 🔥\n\n', this)">🔥 Baixou</button>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small">Mensagem Formatada (Dados da aba ESTOQUE EDIT):</label>
+                        <div id="textoPostPronto" class="p-3 bg-light border rounded-3 text-start font-monospace small" style="white-space: pre-wrap;"></div>
+                    </div>
+
+                    <div class="d-flex flex-column flex-sm-row gap-2">
+                        <button class="btn btn-outline-success flex-fill fw-bold py-2 rounded-3" onclick="copiarTextoPost()">
+                            <i class="bi bi-clipboard-check-fill"></i> Copiar Só Texto
+                        </button>
+                        <button id="btn-copiar-imagem-texto" class="btn btn-success flex-fill fw-bold py-2 rounded-3" onclick="copiarImagemETextoPost()">
+                            <i class="bi bi-image-fill"></i> Copiar Foto + Texto
+                        </button>
+                    </div>
+                    <div id="notificacaoPost" class="text-center fw-bold small mt-2"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Detalhes do Veículo -->
+    <div class="modal fade" id="modalDetalhes" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content border-0 rounded-4 shadow">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold text-dark" id="modalModelo">Modelo do Carro</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-3 p-md-4">
+                    <div class="row g-3">
+                        <div class="col-12 col-md-7">
+                            <div id="carouselFotos" class="carousel slide" data-bs-ride="carousel">
+                                <div class="carousel-inner" id="modalFotosContainer"></div>
+                                <button class="carousel-control-prev" type="button" data-bs-target="#carouselFotos" data-bs-slide="prev">
+                                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                                </button>
+                                <button class="carousel-control-next" type="button" data-bs-target="#carouselFotos" data-bs-slide="next">
+                                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-5 d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="bg-light p-3 rounded-3 mb-3">
+                                    <span class="text-muted small d-block">VALOR DE REPASSE</span>
+                                    <h3 class="fw-extrabold text-primary m-0" id="modalValor">R$ 00.000</h3>
+                                    <div class="d-flex justify-content-between mt-2 small">
+                                        <span>FIPE: <strong id="modalFipe">R$ 00.000</strong></span>
+                                        <span class="text-success">Margem: <strong id="modalMargem">R$ 00.000</strong></span>
+                                    </div>
+                                </div>
+                                <ul class="list-group list-group-flush small mb-3">
+                                    <li class="list-group-item d-flex justify-content-between px-0"><span>Placa:</span> <strong id="modalPlaca">*****00</strong></li>
+                                    <li class="list-group-item d-flex justify-content-between px-0"><span>Cor:</span> <strong id="modalCor">N/I</strong></li>
+                                    <li class="list-group-item d-flex justify-content-between px-0"><span>Quilometragem:</span> <strong id="modalKm">N/I</strong></li>
+                                    <li class="list-group-item d-flex justify-content-between px-0"><span>Carroceria:</span> <strong id="modalCarroceria">N/I</strong></li>
+                                </ul>
+                                <p id="modalDescricao" class="text-muted small mb-3"></p>
+                            </div>
+                            <div>
+                                <div id="modalLaudoContainer" class="mb-2"></div>
+                                <div class="d-flex gap-2">
+                                    <button id="btn-compartilhar-nativo" class="btn btn-outline-secondary w-50 py-2 rounded-3 small fw-bold">
+                                        <i class="bi bi-share"></i> Ficha
+                                    </button>
+                                    <div id="modalBotaoWppContainer" class="w-50"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts Bootstrap e Aplicação -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
