@@ -4,185 +4,27 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Catálogo de Repasse - Ariel Coimbra | Unidas</title>
+
+    <!-- Meta Tags de Compartilhamento (Open Graph / WhatsApp) -->
+    <meta name="description" content="Catálogo exclusivo de veículos de repasse com margem real e laudo cautelar. Atendimento direto com Ariel Coimbra — Unidas Porto Alegre.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Ariel Unidas - Repasse">
+    <meta property="og:title" content="Catálogo de Repasse | Ariel Coimbra - Unidas">
+    <meta property="og:description" content="Confira o estoque atualizado em tempo real com tabela FIPE, margem de lucro e laudo cautelar. Pensou em Unidas, lembre de Ariel Coimbra!">
+    <meta property="og:url" content="https://arielunidas.com.br/">
+    <meta property="og:image" content="https://placehold.co/1200x630/0f172a/f59e0b?text=ARIEL+UNIDAS+%7C+REPASSE">
+    <meta name="twitter:card" content="summary_large_image">
+
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <!-- CSS Unificado -->
+    <link rel="stylesheet" href="style.css">
     <!-- CryptoJS (SHA-256) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
     <!-- PapaParse (CSV) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
-    <style>
-        body { background-color: #f8fafc; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; color: #1e293b; }
-        .navbar-brand { font-weight: 800; letter-spacing: -0.5px; }
-        
-        /* Skeleton Loading */
-        .skeleton { background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%); background-size: 200% 100%; animation: loading 1.5s infinite; border-radius: 8px; }
-        @keyframes loading { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
-        .skeleton-img { height: 180px; width: 100%; }
-        .skeleton-text { height: 14px; margin-bottom: 8px; width: 80%; }
-        .skeleton-text.short { width: 40%; }
-
-        /* Banner Destaque / Botão Grupo de Repasse */
-        .banner-grupo-repasse {
-            background: transparent;
-            border: none;
-            padding: 0;
-            box-shadow: none;
-        }
-        .banner-grupo-inner {
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-            gap: 12px;
-        }
-        .banner-grupo-inner.com-texto {
-            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 14px;
-            padding: 10px 16px;
-            color: #ffffff;
-            justify-content: space-between;
-            box-shadow: 0 8px 20px -8px rgba(15, 23, 42, 0.25);
-        }
-        .banner-grupo-info {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex: 1;
-            min-width: 0;
-        }
-        .banner-grupo-acao {
-            flex-shrink: 0;
-        }
-        .btn-grupo-wpp {
-            background-color: #ffffff;
-            color: #0f172a !important;
-            border: 1px solid #cbd5e1;
-            font-weight: 700;
-            font-size: 0.8rem;
-            padding: 7px 16px;
-            border-radius: 30px;
-            transition: all 0.2s ease;
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
-            white-space: nowrap;
-        }
-        .btn-grupo-wpp i {
-            color: #10b981;
-        }
-        .btn-grupo-wpp:hover {
-            background-color: #10b981;
-            border-color: #10b981;
-            color: #ffffff !important;
-            transform: translateY(-1px);
-            box-shadow: 0 6px 14px rgba(16, 185, 129, 0.28);
-        }
-        .btn-grupo-wpp:hover i {
-            color: #ffffff;
-        }
-        .banner-grupo-inner.com-texto .btn-grupo-wpp {
-            background-color: #10b981;
-            border-color: #10b981;
-            color: #ffffff !important;
-        }
-        .banner-grupo-inner.com-texto .btn-grupo-wpp i {
-            color: #ffffff;
-        }
-
-        /* Estilo dos Cards (PC) */
-        .card-vehicle { background: #ffffff; border-radius: 16px; border: 1px solid #e2e8f0; overflow: hidden; transition: transform 0.2s, box-shadow 0.2s; cursor: pointer; height: 100%; display: flex; flex-direction: column; justify-content: space-between; }
-        .card-vehicle:hover { transform: translateY(-3px); box-shadow: 0 12px 24px -10px rgba(0,0,0,0.1); }
-        .img-vehicle-wrapper { position: relative; height: 190px; background-color: #0f172a; overflow: hidden; }
-        .img-vehicle { width: 100%; height: 100%; object-fit: cover; }
-        
-        /* Tags dos Veículos (Empilhamento Automático sem Sobreposição) */
-        .tag-status { position: absolute; top: 10px; left: 10px; padding: 4px 10px; border-radius: 20px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; z-index: 2; }
-        .tag-status-disponivel { background-color: rgba(16, 185, 129, 0.9); color: #fff; }
-        .tag-status-vendido { background-color: rgba(239, 68, 68, 0.9); color: #fff; }
-        
-        .tags-feature-stack {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            display: flex;
-            flex-direction: column;
-            align-items: flex-end;
-            gap: 4px;
-            z-index: 2;
-            pointer-events: none;
-        }
-        .tag-feature { padding: 3px 8px; border-radius: 6px; font-size: 0.65rem; font-weight: 700; line-height: 1.2; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25); }
-        .tag-feature-novidade { background-color: #3b82f6; color: #fff; }
-        .tag-feature-baixou { background-color: #f59e0b; color: #fff; }
-        .tag-feature-video { background-color: #dc2626; color: #fff; }
-        .tag-feature-laudo { background-color: #059669; color: #fff; }
-
-        .card-vehicle-body { padding: 14px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; }
-        .vehicle-title { font-size: 0.95rem; font-weight: 700; color: #0f172a; margin-bottom: 8px; }
-        
-        .specs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; }
-        .spec-pill { background-color: #f1f5f9; padding: 4px 8px; border-radius: 6px; font-size: 0.72rem; color: #475569; }
-        .spec-pill span { font-weight: 600; display: block; font-size: 0.62rem; color: #94a3b8; text-transform: uppercase; }
-
-        .price-container { border-top: 1px solid #f1f5f9; padding-top: 10px; }
-        .price-label { font-size: 0.65rem; color: #64748b; font-weight: 700; text-transform: uppercase; display: block; }
-        .price-value { font-size: 1.1rem; font-weight: 800; color: #1e3a8a; }
-
-        /* Filtros Modificados para Quebrar Linha sem Rolagem */
-        .filter-grid-container { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-start; }
-        .btn-filter-pill { border-radius: 20px; font-size: 0.78rem; font-weight: 600; padding: 6px 12px; border: 1px solid #cbd5e1; background: #fff; color: #475569; white-space: nowrap; flex: 1 1 auto; text-align: center; }
-        .btn-filter-pill.active { background-color: #1e3a8a; color: #fff; border-color: #1e3a8a; }
-        .active-margem { background-color: #059669 !important; color: #fff !important; border-color: #059669 !important; }
-
-        /* Letreiro / Ticker */
-        .ticker-wrap { width: 100%; overflow: hidden; background: #0f172a; color: #fff; padding: 8px 0; font-size: 0.82rem; border-top: 1px solid rgba(255, 255, 255, 0.08); }
-        .ticker-move { display: inline-block; white-space: nowrap; animation: ticker 35s linear infinite; }
-        .ticker-move:hover { animation-play-state: paused; }
-        .item-ticker { display: inline-block; margin-right: 30px; cursor: pointer; }
-        @keyframes ticker { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(-50%, 0, 0); } }
-
-        .modal-carousel-img { width: 100%; height: 280px; object-fit: cover; border-radius: 12px; }
-
-        /* MELHORIAS EXCLUSIVAS PARA CELULAR (TELAS < 768px) */
-        @media (max-width: 767.98px) {
-            .container { padding-left: 12px; padding-right: 12px; }
-            .navbar-brand { font-size: 1.05rem; }
-
-            .banner-grupo-inner { flex-direction: column; align-items: stretch; gap: 8px; text-align: center; }
-            .banner-grupo-inner.com-texto { padding: 10px 12px; border-radius: 12px; }
-            .banner-grupo-info { justify-content: center; text-align: center; }
-            .banner-grupo-repasse .texto-banner { font-size: 0.76rem; line-height: 1.35; }
-            .banner-grupo-acao { width: 100%; }
-            .btn-grupo-wpp { width: 100%; justify-content: center; font-size: 0.78rem; padding: 8px 14px; }
-            
-            /* Ajuste dos botões de categorias no celular */
-            .filter-grid-container { gap: 5px; }
-            .btn-filter-pill { font-size: 0.72rem; padding: 5px 9px; }
-
-            /* Ajuste na imagem e layout do card */
-            .img-vehicle-wrapper { height: 135px; }
-            .card-vehicle { border-radius: 12px; }
-            .card-vehicle-body { padding: 10px; }
-            .vehicle-title { font-size: 0.82rem; line-height: 1.25; margin-bottom: 6px; }
-            
-            /* Ajustes nos badges e tags */
-            .tag-status { font-size: 0.56rem; padding: 3px 6px; top: 6px; left: 6px; }
-            .tags-feature-stack { top: 6px; right: 6px; gap: 3px; }
-            .tag-feature { font-size: 0.53rem; padding: 2px 5px; }
-
-            /* Grid interno do card mais compacto */
-            .specs-grid { gap: 4px; margin-bottom: 8px; }
-            .spec-pill { padding: 3px 5px; font-size: 0.65rem; border-radius: 4px; }
-            .spec-pill span { font-size: 0.55rem; }
-
-            .price-container { padding-top: 6px; }
-            .price-label { font-size: 0.55rem; }
-            .price-value { font-size: 0.95rem; }
-
-            .btn-acessar-card { font-size: 0.7rem; padding: 3px 8px; }
-            .modal-carousel-img { height: 210px; }
-        }
-    </style>
 </head>
 <body>
 
@@ -262,8 +104,13 @@
             <button class="btn btn-filter-pill" data-cat="picape">Picape</button>
         </div>
 
-        <div class="d-flex justify-content-between align-items-center mb-2 mb-md-3">
+        <!-- Contador e Aviso de Última Atualização -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2 mb-md-3">
             <span id="contador-veiculos" class="text-muted small fw-semibold">Carregando estoque...</span>
+            <span id="status-ultima-atualizacao" class="badge-atualizacao">
+                <span class="ponto-vivo"></span>
+                <span id="texto-ultima-atualizacao">Atualizando estoque...</span>
+            </span>
         </div>
 
         <!-- Grid de Veículos: 2 Colunas no Celular / 4 Colunas no PC -->
@@ -271,6 +118,11 @@
             <!-- Os cards serão injetados via JavaScript -->
         </div>
     </div>
+
+    <!-- Botão Flutuante Discreto do WhatsApp -->
+    <a href="https://wa.me/5551986597751?text=Ol%C3%A1%20Ariel%20Coimbra%20da%20Unidas!%20Vim%20pelo%20cat%C3%A1logo%20de%20repasse%20e%20gostaria%20de%20consultar%20um%20ve%C3%ADculo." target="_blank" rel="noopener noreferrer" class="btn-whatsapp-flutuante" title="Falar com Ariel Coimbra no WhatsApp" aria-label="Falar no WhatsApp">
+        <i class="bi bi-whatsapp"></i>
+    </a>
 
     <!-- Modal Endereço e Atendimento Pessoal -->
     <div class="modal fade" id="modalEndereco" tabindex="-1" aria-hidden="true">
@@ -355,7 +207,7 @@
                         <div class="tab-pane fade" id="tab-postar" role="tabpanel">
                             <div id="etapa-postar-senha">
                                 <label class="form-label small fw-bold">Digite a Senha de Postagem:</label>
-                                <input type="password" id="input-postar-senha" class="form-control mb-2" placeholder="Senha da Coluna U...">
+                                <input type="password" id="input-postar-senha" class="form-control mb-2" placeholder="Senha de postagem...">
                                 <button class="btn btn-success w-100 fw-bold btn-sm rounded-3 py-2" onclick="verificarSenhaPostar()">Ativar Botões de Postar</button>
                             </div>
                             <div id="etapa-postar-ativo" style="display: none;">
@@ -393,14 +245,19 @@
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label fw-bold small">Mensagem Formatada:</label>
+                        <label class="form-label fw-bold small">Mensagem Formatada (Dados da aba ESTOQUE EDIT):</label>
                         <div id="textoPostPronto" class="p-3 bg-light border rounded-3 text-start font-monospace small" style="white-space: pre-wrap;"></div>
                     </div>
 
-                    <button class="btn btn-success w-100 fw-bold py-2 rounded-3" onclick="copiarTextoPost()">
-                        <i class="bi bi-clipboard-check-fill"></i> Copiar para o WhatsApp
-                    </button>
-                    <div id="notificacaoPost" class="text-success text-center fw-bold small mt-2"></div>
+                    <div class="d-flex flex-column flex-sm-row gap-2">
+                        <button class="btn btn-outline-success flex-fill fw-bold py-2 rounded-3" onclick="copiarTextoPost()">
+                            <i class="bi bi-clipboard-check-fill"></i> Copiar Só Texto
+                        </button>
+                        <button id="btn-copiar-imagem-texto" class="btn btn-success flex-fill fw-bold py-2 rounded-3" onclick="copiarImagemETextoPost()">
+                            <i class="bi bi-image-fill"></i> Copiar Foto + Texto
+                        </button>
+                    </div>
+                    <div id="notificacaoPost" class="text-center fw-bold small mt-2"></div>
                 </div>
             </div>
         </div>
