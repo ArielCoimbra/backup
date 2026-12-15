@@ -482,11 +482,21 @@ function renderizarProximoBloco() {
     // Verifica se a sessão do modo postar está ativa
     const modoPostarAtivo = localStorage.getItem('modoPostarPermitido') === 'true';
 
+    // Chapeuzinho de Papai Noel SVG para o canto esquerdo de cada card
+    const gorroCardSvg = `
+        <svg class="gorro-card-natal" viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M10 44 C14 18, 36 10, 52 24 C46 26, 42 32, 44 44 Z" fill="#dc2626"/>
+            <path d="M46 22 C52 22, 56 28, 54 34 C50 32, 47 27, 46 22 Z" fill="#b91c1c"/>
+            <circle cx="55" cy="34" r="5.5" fill="#ffffff"/>
+            <rect x="7" y="40" width="40" height="8" rx="4" fill="#ffffff"/>
+        </svg>
+    `;
+
     for (let i = itensExibidosAtualmente; i < limite; i++) {
         const carro = listaFiltradaGlobal[i];
         const esVendido = carro.status.includes('vendido');
         const classeStatus = esVendido ? 'tag-status-vendido' : 'tag-status-disponivel';
-        const textoStatus = esVendido ? 'RESERVADO' : '🎄 DISPONÍVEL';
+        const textoStatus = esVendido ? 'RESERVADO' : 'DISPONÍVEL';
         
         const fotoUrl = carro.fotoCapa.startsWith('http') ? converterLinkDrive(carro.fotoCapa) : 'https://placehold.co/600x400/0f172a/ffffff?text=ARIEL_UNIDAS';
         
@@ -504,32 +514,35 @@ function renderizarProximoBloco() {
 
         const cardHtml = `
             <div class="col animation-fade-in" onclick="abrirModalDetalhesDirect(${carro.id})">
-                <div class="card-vehicle">
-                    <div class="img-vehicle-wrapper">
-                        <span class="tag-status ${classeStatus}">${textoStatus}</span>
-                        <div class="tags-feature-stack">
-                            ${badgeNovidade}
-                            ${badgeBaixou}
-                            ${badgeVideo}
-                            ${badgeLaudo}
-                        </div>
-                        <img src="${fotoUrl}" class="img-vehicle" loading="lazy" alt="${carro.modelo}" onerror="tratarImagemQuebrada(this)">
-                    </div>
-                    <div class="card-vehicle-body">
-                        <div>
-                            <h5 class="vehicle-title text-truncate" title="${carro.modelo}">${carro.modelo}</h5>
-                            <div class="specs-grid">
-                                <div class="spec-pill"><span>Placa</span>${carro.placa}</div>
-                                <div class="spec-pill text-truncate"><span>Cor</span>${carro.cor}</div>
-                                <div class="spec-pill text-truncate"><span>KM</span>${carro.km}</div>
-                                <div class="spec-pill text-truncate"><span>Margem</span><span class="text-success fw-bold p-0 m-0" style="font-size:0.68rem;">${carro.margem}</span></div>
+                <div class="card-vehicle-wrapper">
+                    ${gorroCardSvg}
+                    <div class="card-vehicle">
+                        <div class="img-vehicle-wrapper">
+                            <span class="tag-status ${classeStatus}">${textoStatus}</span>
+                            <div class="tags-feature-stack">
+                                ${badgeNovidade}
+                                ${badgeBaixou}
+                                ${badgeVideo}
+                                ${badgeLaudo}
                             </div>
+                            <img src="${fotoUrl}" class="img-vehicle" loading="lazy" alt="${carro.modelo}" onerror="tratarImagemQuebrada(this)">
                         </div>
-                        <div class="price-container d-flex align-items-center justify-content-between mt-2">
-                            <div><span class="price-label">REPASSE</span><span class="price-value">${carro.valor}</span></div>
-                            <div class="d-flex gap-1">
-                                ${btnPostarHtml}
-                                <span class="btn btn-sm btn-outline-danger rounded-pill btn-acessar-card fw-bold">Ver</span>
+                        <div class="card-vehicle-body">
+                            <div>
+                                <h5 class="vehicle-title text-truncate" title="${carro.modelo}">${carro.modelo}</h5>
+                                <div class="specs-grid">
+                                    <div class="spec-pill"><span>Placa</span>${carro.placa}</div>
+                                    <div class="spec-pill text-truncate"><span>Cor</span>${carro.cor}</div>
+                                    <div class="spec-pill text-truncate"><span>KM</span>${carro.km}</div>
+                                    <div class="spec-pill text-truncate"><span>Margem</span><span class="text-success fw-bold p-0 m-0" style="font-size:0.68rem;">${carro.margem}</span></div>
+                                </div>
+                            </div>
+                            <div class="price-container d-flex align-items-center justify-content-between mt-2">
+                                <div><span class="price-label">REPASSE</span><span class="price-value">${carro.valor}</span></div>
+                                <div class="d-flex gap-1">
+                                    ${btnPostarHtml}
+                                    <span class="btn btn-sm btn-outline-danger rounded-pill btn-acessar-card fw-bold">Ver</span>
+                                </div>
                             </div>
                         </div>
                     </div>
