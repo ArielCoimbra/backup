@@ -12,9 +12,22 @@
 }
 
 body.tema-natal {
-    background: radial-gradient(circle at top center, #fffbeb 0%, #f8fafc 32%, #f1f5f9 100%);
+    background: linear-gradient(180deg, #fffbeb 0%, #f8fafc 30%, #f1f5f9 100%);
     font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
     color: #1e293b;
+    min-height: 100vh;
+}
+
+/* Cenário Fixo de Fundo Natalino (Árvores de Natal, Presentes e Colinas Nevadas) */
+.cenario-fundo-natal {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 340px;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
 }
 
 /* Canvas de Neve em Paralaxe */
@@ -237,14 +250,39 @@ body.tema-natal {
     100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
 }
 
+/* Wrapper do Card para permitir o Chapeuzinho no canto esquerdo sem ser cortado */
+.card-vehicle-wrapper {
+    position: relative;
+    height: 100%;
+    transition: transform 0.22s ease;
+}
+
+.card-vehicle-wrapper:hover {
+    transform: translateY(-4px);
+}
+
+/* Chapeuzinho de Papai Noel no canto superior esquerdo de cada card */
+.gorro-card-natal {
+    position: absolute;
+    top: -11px;
+    left: -7px;
+    width: 30px;
+    height: 30px;
+    transform: rotate(-18deg);
+    z-index: 15;
+    pointer-events: none;
+    filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.35));
+}
+
 /* Estilo dos Cards Natalinos (PC) */
 .card-vehicle {
-    background: #ffffff;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(4px);
     border-radius: 16px;
     border: 1px solid #e2e8f0;
     border-top: 3px solid #b91c1c;
     overflow: hidden;
-    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    transition: box-shadow 0.22s ease, border-color 0.22s ease;
     cursor: pointer;
     height: 100%;
     display: flex;
@@ -253,10 +291,9 @@ body.tema-natal {
     position: relative;
 }
 
-.card-vehicle:hover {
-    transform: translateY(-4px);
+.card-vehicle-wrapper:hover .card-vehicle {
     border-color: #f59e0b;
-    box-shadow: 0 14px 28px -10px rgba(185, 28, 28, 0.18), 0 0 0 1px rgba(245, 158, 11, 0.4);
+    box-shadow: 0 14px 28px -10px rgba(185, 28, 28, 0.2), 0 0 0 1px rgba(245, 158, 11, 0.45);
 }
 
 .img-vehicle-wrapper {
@@ -273,7 +310,7 @@ body.tema-natal {
     transition: transform 0.3s ease;
 }
 
-.card-vehicle:hover .img-vehicle {
+.card-vehicle-wrapper:hover .img-vehicle {
     transform: scale(1.03);
 }
 
@@ -281,7 +318,7 @@ body.tema-natal {
 .tag-status {
     position: absolute;
     top: 10px;
-    left: 10px;
+    left: 16px;
     padding: 4px 10px;
     border-radius: 20px;
     font-size: 0.68rem;
@@ -451,6 +488,8 @@ body.tema-natal {
     padding: 9px 0 8px;
     font-size: 0.82rem;
     border-bottom: 1px solid rgba(245, 158, 11, 0.25);
+    position: relative;
+    z-index: 2;
 }
 
 .ticker-move {
@@ -514,6 +553,10 @@ body.tema-natal {
     .navbar-brand { font-size: 1.02rem; }
     .subtitulo-natal { font-size: 0.58rem; }
 
+    .cenario-fundo-natal {
+        height: 210px;
+    }
+
     .banner-grupo-inner { flex-direction: column; align-items: stretch; gap: 8px; text-align: center; }
     .banner-grupo-inner.com-texto { padding: 10px 12px; border-radius: 12px; }
     .banner-grupo-info { justify-content: center; text-align: center; }
@@ -528,13 +571,20 @@ body.tema-natal {
     .btn-filter-pill { font-size: 0.72rem; padding: 5px 9px; }
 
     /* Ajuste na imagem e layout do card */
+    .gorro-card-natal {
+        top: -9px;
+        left: -5px;
+        width: 24px;
+        height: 24px;
+    }
+
     .img-vehicle-wrapper { height: 135px; }
     .card-vehicle { border-radius: 12px; }
     .card-vehicle-body { padding: 10px; }
     .vehicle-title { font-size: 0.82rem; line-height: 1.25; margin-bottom: 6px; }
 
     /* Ajustes nos badges e tags */
-    .tag-status { font-size: 0.54rem; padding: 3px 6px; top: 6px; left: 6px; }
+    .tag-status { font-size: 0.54rem; padding: 3px 6px; top: 6px; left: 12px; }
     .tags-feature-stack { top: 6px; right: 6px; gap: 3px; }
     .tag-feature { font-size: 0.52rem; padding: 2px 5px; }
 
