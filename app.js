@@ -23,13 +23,99 @@ let tagPostSelecionada = "";
 let itensExibidosAtualmente = 0;
 const tamanhoDoBlocoPagina = 12;
 
+// Controle da Neve de Natal
+let neveAtiva = localStorage.getItem('neveNatalDesativada') !== 'true';
+let animacaoNeveId = null;
+
 // Inicialização Automática da Aplicação
 document.addEventListener("DOMContentLoaded", () => {
+    iniciarNeveNatal();
     exibirSkeletonsIniciais();
     configurarEventosInterface();
     carregarEstoqueComCache();
     carregarEstoqueEditComCache();
 });
+
+// =========================================================
+// EFEITO DE NEVE SUAVE EM PARALAXE (CANVAS 2D LEVE)
+// =========================================================
+function iniciarNeveNatal() {
+    const canvas = document.getElementById('canvas-neve-natal');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+
+    function redimensionar() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+    redimensionar();
+    window.addEventListener('resize', redimensionar);
+
+    const qtdFlocos = window.innerWidth < 768 ? 28 : 52;
+    const flocos = Array.from({ length: qtdFlocos }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 2.6 + 1.2,
+        velY: Math.random() * 0.75 + 0.35,
+        velX: (Math.random() - 0.5) * 0.45,
+        opacidade: Math.random() * 0.55 + 0.25,
+        angulo: Math.random() * Math.PI * 2
+    }));
+
+    function desenhar() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (!neveAtiva) return;
+
+        flocos.forEach(f => {
+            f.angulo += 0.015;
+            f.y += f.velY;
+            f.x += f.velX + Math.sin(f.angulo) * 0.25;
+
+            if (f.y > canvas.height + 5) {
+                f.y = -5;
+                f.x = Math.random() * canvas.width;
+            }
+            if (f.x > canvas.width + 5) f.x = -5;
+            if (f.x < -5) f.x = canvas.width + 5;
+
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255, 255, 255, ${f.opacidade})`;
+            ctx.shadowColor = 'rgba(186, 230, 253, 0.8)';
+            ctx.shadowBlur = 4;
+            ctx.fill();
+        });
+
+        animacaoNeveId = requestAnimationFrame(desenhar);
+    }
+
+    atualizarEstadoVisualNeve();
+    if (neveAtiva) desenhar();
+}
+
+function alternarNeveNatal() {
+    neveAtiva = !neveAtiva;
+    localStorage.setItem('neveNatalDesativada', neveAtiva ? 'false' : 'true');
+    atualizarEstadoVisualNeve();
+
+    if (neveAtiva) {
+        iniciarNeveNatal();
+    } else if (animacaoNeveId) {
+        cancelAnimationFrame(animacaoNeveId);
+        const canvas = document.getElementById('canvas-neve-natal');
+        if (canvas) canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+    }
+}
+
+function atualizarEstadoVisualNeve() {
+    const btn = document.getElementById('btn-toggle-neve');
+    const canvas = document.getElementById('canvas-neve-natal');
+    if (canvas) canvas.style.display = neveAtiva ? 'block' : 'none';
+    if (btn) {
+        btn.style.opacity = neveAtiva ? '1' : '0.5';
+        btn.title = neveAtiva ? 'Desativar neve na tela' : 'Ativar neve na tela';
+    }
+}
 
 // Configuração de Eventos da Interface
 function configurarEventosInterface() {
@@ -112,7 +198,7 @@ function atualizarIndicadorTempoReal() {
     if (!txtAtualizacao) return;
     const agora = new Date();
     const horaFormatada = agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-    txtAtualizacao.innerText = `Estoque atualizado às ${horaFormatada}`;
+    txtAtualizacao.innerText = `🎄 Estoque atualizado às ${horaFormatada}`;
 }
 
 // Mecanismo de Carregamento da Aba ESTOQUE EDIT (Usada no Botão Postar)
@@ -339,7 +425,7 @@ function montarFaixaLetreiro(listaNovidades) {
     let htmlLetreiro = "";
     const triplicado = [...listaNovidades, ...listaNovidades, ...listaNovidades];
     triplicado.forEach(carro => {
-        htmlLetreiro += `<span class="item-ticker" onclick="abrirModalDetalhesDirect(${carro.id})"><span class="text-warning fw-bold">⚡ NOVIDADE:</span> ${carro.modelo} → <span class="text-success fw-bold">Lucro: ${carro.margem}</span></span>`;
+        htmlLetreiro += `<span class="item-ticker" onclick="abrirModalDetalhesDirect(${carro.id})"><span class="text-warning fw-bold">🎄 ESPECIAL DE NATAL:</span> ${carro.modelo} → <span class="text-success fw-bold">Lucro: ${carro.margem}</span></span>`;
     });
     conteudoFaixa.innerHTML = htmlLetreiro;
     divFaixa.style.display = 'block';
@@ -400,12 +486,12 @@ function renderizarProximoBloco() {
         const carro = listaFiltradaGlobal[i];
         const esVendido = carro.status.includes('vendido');
         const classeStatus = esVendido ? 'tag-status-vendido' : 'tag-status-disponivel';
-        const textoStatus = esVendido ? 'RESERVADO' : 'DISPONÍVEL';
+        const textoStatus = esVendido ? 'RESERVADO' : '🎄 DISPONÍVEL';
         
         const fotoUrl = carro.fotoCapa.startsWith('http') ? converterLinkDrive(carro.fotoCapa) : 'https://placehold.co/600x400/0f172a/ffffff?text=ARIEL_UNIDAS';
         
-        const badgeNovidade = (carro.novidade && !esVendido) ? `<span class="tag-feature tag-feature-novidade">✨ NOVIDADE</span>` : '';
-        const badgeBaixou = (carro.baixouPreco && !esVendido) ? `<span class="tag-feature tag-feature-baixou">🔥 BAIXOU</span>` : '';
+        const badgeNovidade = (carro.novidade && !esVendido) ? `<span class="tag-feature tag-feature-novidade">🎁 NOVIDADE</span>` : '';
+        const badgeBaixou = (carro.baixouPreco && !esVendido) ? `<span class="tag-feature tag-feature-baixou">🎅 BAIXOU</span>` : '';
         const badgeVideo = (carro.videoUrl && !esVendido) ? `<span class="tag-feature tag-feature-video"><i class="bi bi-play-btn-fill"></i> VÍDEO</span>` : '';
         const badgeLaudo = (carro.laudoUrl && !esVendido) ? `<span class="tag-feature tag-feature-laudo"><i class="bi bi-file-earmark-check-fill"></i> LAUDO OK</span>` : '';
 
@@ -443,7 +529,7 @@ function renderizarProximoBloco() {
                             <div><span class="price-label">REPASSE</span><span class="price-value">${carro.valor}</span></div>
                             <div class="d-flex gap-1">
                                 ${btnPostarHtml}
-                                <span class="btn btn-sm btn-outline-dark rounded-pill btn-acessar-card fw-bold">Ver</span>
+                                <span class="btn btn-sm btn-outline-danger rounded-pill btn-acessar-card fw-bold">Ver</span>
                             </div>
                         </div>
                     </div>
@@ -524,7 +610,7 @@ function abrirModalDetalhesDirect(idCarro) {
     });
 
     document.getElementById('btn-compartilhar-nativo').onclick = function() {
-        const payloadTexto = `🔥 Ficha de Repasse: *${carro.modelo}*\n💰 Valor de Lote: ${carro.valor}\n📈 Tabela FIPE: ${carro.fipe}\n🎨 Cor: ${carro.cor} | 🧭 KM: ${carro.km}\n\nConfira as imagens direto no catálogo completo!`;
+        const payloadTexto = `🎄 Especial de Natal — Repasse: *${carro.modelo}*\n💰 Valor de Lote: ${carro.valor}\n📈 Tabela FIPE: ${carro.fipe}\n🎨 Cor: ${carro.cor} | 🧭 KM: ${carro.km}\n\nConfira as imagens direto no catálogo completo!`;
         if (navigator.share) {
             navigator.share({ title: carro.modelo, text: payloadTexto, url: window.location.href }).catch(() => {});
         } else {
@@ -536,7 +622,7 @@ function abrirModalDetalhesDirect(idCarro) {
     const esVendido = carro.status.includes('vendido');
     const containerBotao = document.getElementById('modalBotaoWppContainer');
     if (!esVendido) {
-        const msg = encodeURIComponent(`Olá Ariel Coimbra, estou avaliando o veículo *${carro.modelo}* (Placa: ${carro.placaReal}) no catálogo digital e gostaria de iniciar a negociação.`);
+        const msg = encodeURIComponent(`Olá Ariel Coimbra, estou avaliando o veículo *${carro.modelo}* (Placa: ${carro.placaReal}) no Especial de Natal do catálogo digital e gostaria de iniciar a negociação.`);
         containerBotao.innerHTML = `<a href="https://wa.me/5551986597751?text=${msg}" target="_blank" rel="noopener noreferrer" class="btn btn-success w-100 py-1.5 fw-bold rounded-3 d-flex align-items-center justify-content-center gap-1.5 small"><i class="bi bi-whatsapp"></i> Negociar</a>`;
     } else {
         containerBotao.innerHTML = `<button class="btn btn-secondary w-100 py-1.5 rounded-3 small" disabled>Reservado</button>`;
