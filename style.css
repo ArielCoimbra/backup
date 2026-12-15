@@ -1,5 +1,5 @@
 /* =========================================================
-   EDIÇÃO ESPECIAL DE NATAL - ARIEL UNIDAS
+   EDIÇÃO ESPECIAL DE NATAL - ARIEL UNIDAS (VISUAL EDITORIAL)
    ========================================================= */
 :root {
     --natal-vinho: #7f1d1d;
@@ -12,22 +12,109 @@
 }
 
 body.tema-natal {
-    background: linear-gradient(180deg, #fffbeb 0%, #f8fafc 30%, #f1f5f9 100%);
+    background-color: #f6f7f9;
+    background-image:
+        radial-gradient(ellipse 85% 45% at 50% -10%, rgba(185, 28, 28, 0.08) 0%, transparent 70%),
+        radial-gradient(circle at 12% 22%, rgba(245, 158, 11, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 88% 35%, rgba(6, 95, 70, 0.07) 0%, transparent 48%),
+        linear-gradient(180deg, #faf8f5 0%, #f4f6f9 45%, #eef2f6 100%);
+    background-attachment: fixed;
     font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
     color: #1e293b;
     min-height: 100vh;
 }
 
-/* Cenário Fixo de Fundo Natalino (Árvores de Natal, Presentes e Colinas Nevadas) */
-.cenario-fundo-natal {
+/* Fundo Editorial Natalino (Luzes Bokeh Suaves + Filigrana Dourada) */
+.fundo-editorial-natal {
     position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 340px;
+    inset: 0;
     pointer-events: none;
     z-index: 0;
     overflow: hidden;
+}
+
+.aurora-natal-esquerda {
+    position: absolute;
+    top: -120px;
+    left: -140px;
+    width: 480px;
+    height: 480px;
+    background: radial-gradient(circle, rgba(245, 158, 11, 0.13) 0%, rgba(185, 28, 28, 0.05) 45%, transparent 72%);
+    filter: blur(28px);
+}
+
+.aurora-natal-direita {
+    position: absolute;
+    bottom: -140px;
+    right: -120px;
+    width: 520px;
+    height: 520px;
+    background: radial-gradient(circle, rgba(6, 95, 70, 0.11) 0%, rgba(245, 158, 11, 0.06) 45%, transparent 72%);
+    filter: blur(32px);
+}
+
+.filigrana-natal-topo {
+    position: absolute;
+    top: 48px;
+    left: 0;
+    opacity: 0.85;
+}
+
+.bokeh-natal {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(18px);
+    opacity: 0.45;
+    animation: flutuarBokeh 9s ease-in-out infinite alternate;
+}
+
+.bokeh-1 {
+    width: 150px;
+    height: 150px;
+    top: 14%;
+    left: 6%;
+    background: radial-gradient(circle, rgba(251, 191, 36, 0.28), transparent 70%);
+}
+
+.bokeh-2 {
+    width: 190px;
+    height: 190px;
+    top: 28%;
+    right: 7%;
+    background: radial-gradient(circle, rgba(220, 38, 38, 0.14), transparent 70%);
+    animation-delay: 1.8s;
+}
+
+.bokeh-3 {
+    width: 130px;
+    height: 130px;
+    top: 58%;
+    left: 4%;
+    background: radial-gradient(circle, rgba(16, 185, 129, 0.16), transparent 70%);
+    animation-delay: 3.2s;
+}
+
+.bokeh-4 {
+    width: 170px;
+    height: 170px;
+    bottom: 12%;
+    right: 14%;
+    background: radial-gradient(circle, rgba(245, 158, 11, 0.22), transparent 70%);
+    animation-delay: 2.4s;
+}
+
+.bokeh-5 {
+    width: 110px;
+    height: 110px;
+    bottom: 22%;
+    left: 22%;
+    background: radial-gradient(circle, rgba(185, 28, 28, 0.12), transparent 70%);
+    animation-delay: 4.1s;
+}
+
+@keyframes flutuarBokeh {
+    0% { transform: translateY(0px) scale(1); }
+    100% { transform: translateY(-16px) scale(1.07); }
 }
 
 /* Canvas de Neve em Paralaxe */
@@ -276,10 +363,10 @@ body.tema-natal {
 
 /* Estilo dos Cards Natalinos (PC) */
 .card-vehicle {
-    background: rgba(255, 255, 255, 0.96);
-    backdrop-filter: blur(4px);
+    background: rgba(255, 255, 255, 0.97);
+    backdrop-filter: blur(6px);
     border-radius: 16px;
-    border: 1px solid #e2e8f0;
+    border: 1px solid rgba(226, 232, 240, 0.95);
     border-top: 3px solid #b91c1c;
     overflow: hidden;
     transition: box-shadow 0.22s ease, border-color 0.22s ease;
@@ -289,11 +376,12 @@ body.tema-natal {
     flex-direction: column;
     justify-content: space-between;
     position: relative;
+    box-shadow: 0 6px 18px -8px rgba(15, 23, 42, 0.08);
 }
 
 .card-vehicle-wrapper:hover .card-vehicle {
     border-color: #f59e0b;
-    box-shadow: 0 14px 28px -10px rgba(185, 28, 28, 0.2), 0 0 0 1px rgba(245, 158, 11, 0.45);
+    box-shadow: 0 16px 30px -10px rgba(185, 28, 28, 0.18), 0 0 0 1px rgba(245, 158, 11, 0.45);
 }
 
 .img-vehicle-wrapper {
@@ -453,7 +541,7 @@ body.tema-natal {
     font-weight: 600;
     padding: 6px 12px;
     border: 1px solid #cbd5e1;
-    background: #fff;
+    background: rgba(255, 255, 255, 0.95);
     color: #475569;
     white-space: nowrap;
     flex: 1 1 auto;
@@ -552,10 +640,6 @@ body.tema-natal {
     .container { padding-left: 12px; padding-right: 12px; }
     .navbar-brand { font-size: 1.02rem; }
     .subtitulo-natal { font-size: 0.58rem; }
-
-    .cenario-fundo-natal {
-        height: 210px;
-    }
 
     .banner-grupo-inner { flex-direction: column; align-items: stretch; gap: 8px; text-align: center; }
     .banner-grupo-inner.com-texto { padding: 10px 12px; border-radius: 12px; }
