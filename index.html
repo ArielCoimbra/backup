@@ -28,96 +28,27 @@
 </head>
 <body class="tema-natal">
 
-    <!-- Cenário de Fundo Natalino (Árvores de Natal, Presentes e Paisagem Nevando) -->
-    <div class="cenario-fundo-natal" aria-hidden="true">
-        <svg viewBox="0 0 1440 360" preserveAspectRatio="xMidYMax slice" width="100%" height="100%">
+    <!-- Fundo Editorial Natalino Sofisticado (Luzes Bokeh + Filigrana Dourada Sutil) -->
+    <div class="fundo-editorial-natal" aria-hidden="true">
+        <div class="aurora-natal-esquerda"></div>
+        <div class="aurora-natal-direita"></div>
+        <div class="bokeh-natal bokeh-1"></div>
+        <div class="bokeh-natal bokeh-2"></div>
+        <div class="bokeh-natal bokeh-3"></div>
+        <div class="bokeh-natal bokeh-4"></div>
+        <div class="bokeh-natal bokeh-5"></div>
+        <svg class="filigrana-natal-topo" viewBox="0 0 1440 240" preserveAspectRatio="none" width="100%" height="240">
             <defs>
-                <linearGradient id="colinaFundo" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#e2e8f0" stop-opacity="0.55"/>
-                    <stop offset="100%" stop-color="#cbd5e1" stop-opacity="0.85"/>
-                </linearGradient>
-                <linearGradient id="colinaFrente" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#f8fafc" stop-opacity="0.85"/>
-                    <stop offset="100%" stop-color="#e2e8f0" stop-opacity="0.95"/>
+                <linearGradient id="fioOuro" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#d97706" stop-opacity="0.03"/>
+                    <stop offset="25%" stop-color="#f59e0b" stop-opacity="0.16"/>
+                    <stop offset="50%" stop-color="#b91c1c" stop-opacity="0.12"/>
+                    <stop offset="75%" stop-color="#f59e0b" stop-opacity="0.16"/>
+                    <stop offset="100%" stop-color="#d97706" stop-opacity="0.03"/>
                 </linearGradient>
             </defs>
-
-            <!-- Estrelinhas suaves no fundo -->
-            <g fill="#f59e0b" opacity="0.32">
-                <circle cx="140" cy="75" r="2.5"/>
-                <circle cx="310" cy="45" r="2"/>
-                <circle cx="520" cy="85" r="2.8"/>
-                <circle cx="760" cy="40" r="2.2"/>
-                <circle cx="990" cy="70" r="2.6"/>
-                <circle cx="1210" cy="50" r="2.3"/>
-                <circle cx="1340" cy="95" r="2"/>
-            </g>
-
-            <!-- Colinas nevadas -->
-            <path d="M0,255 Q360,195 720,245 T1440,225 L1440,360 L0,360 Z" fill="url(#colinaFundo)"/>
-            <path d="M0,290 Q420,245 860,285 T1440,265 L1440,360 L0,360 Z" fill="url(#colinaFrente)"/>
-
-            <!-- Pinheiros de fundo esquerda -->
-            <g opacity="0.35">
-                <polygon points="75,265 45,265 60,215" fill="#065f46"/>
-                <polygon points="78,240 42,240 60,185" fill="#047857"/>
-                <polygon points="73,215 47,215 60,165" fill="#10b981"/>
-            </g>
-
-            <!-- Árvore de Natal Principal Decorada (Esquerda) -->
-            <g transform="translate(135, 115)" opacity="0.52">
-                <rect x="42" y="155" width="16" height="24" rx="2" fill="#78350f"/>
-                <polygon points="50,15 12,80 88,80" fill="#065f46"/>
-                <polygon points="50,52 6,122 94,122" fill="#047857"/>
-                <polygon points="50,90 0,160 100,160" fill="#065f46"/>
-                <!-- Estrela no topo -->
-                <polygon points="50,0 53,9 63,9 55,14 58,23 50,18 42,23 45,14 37,9 47,9" fill="#f59e0b"/>
-                <!-- Bolinhas natalinas -->
-                <circle cx="38" cy="65" r="3.8" fill="#ef4444"/>
-                <circle cx="62" cy="70" r="3.5" fill="#fbbf24"/>
-                <circle cx="30" cy="105" r="4" fill="#38bdf8"/>
-                <circle cx="54" cy="100" r="3.8" fill="#ef4444"/>
-                <circle cx="72" cy="110" r="3.5" fill="#fbbf24"/>
-                <circle cx="24" cy="142" r="4.2" fill="#fbbf24"/>
-                <circle cx="48" cy="138" r="4" fill="#ef4444"/>
-                <circle cx="75" cy="145" r="4" fill="#38bdf8"/>
-                <!-- Presentes no pé da árvore -->
-                <rect x="14" y="162" width="18" height="16" rx="2" fill="#dc2626"/>
-                <rect x="21" y="162" width="4" height="16" fill="#fbbf24"/>
-                <rect x="66" y="164" width="20" height="14" rx="2" fill="#1d4ed8"/>
-                <rect x="74" y="164" width="4" height="14" fill="#f8fafc"/>
-            </g>
-
-            <!-- Pinheiro discreto centro-direita -->
-            <g transform="translate(1130, 165)" opacity="0.32">
-                <polygon points="35,0 8,55 62,55" fill="#065f46"/>
-                <polygon points="35,30 2,90 68,90" fill="#047857"/>
-                <polygon points="35,60 0,120 70,120" fill="#065f46"/>
-            </g>
-
-            <!-- Árvore de Natal Principal Decorada (Direita) -->
-            <g transform="translate(1235, 105)" opacity="0.52">
-                <rect x="46" y="168" width="18" height="26" rx="2" fill="#78350f"/>
-                <polygon points="55,16 14,88 96,88" fill="#065f46"/>
-                <polygon points="55,56 7,132 103,132" fill="#047857"/>
-                <polygon points="55,96 0,172 110,172" fill="#065f46"/>
-                <!-- Estrela no topo -->
-                <polygon points="55,0 59,10 70,10 61,16 64,26 55,20 46,26 49,16 40,10 51,10" fill="#f59e0b"/>
-                <!-- Bolinhas natalinas -->
-                <circle cx="42" cy="72" r="4" fill="#fbbf24"/>
-                <circle cx="68" cy="76" r="4" fill="#ef4444"/>
-                <circle cx="34" cy="115" r="4.2" fill="#ef4444"/>
-                <circle cx="58" cy="110" r="4" fill="#38bdf8"/>
-                <circle cx="78" cy="118" r="4" fill="#fbbf24"/>
-                <circle cx="26" cy="154" r="4.5" fill="#38bdf8"/>
-                <circle cx="55" cy="150" r="4.5" fill="#fbbf24"/>
-                <circle cx="84" cy="156" r="4.5" fill="#ef4444"/>
-                <!-- Presentes no pé da árvore -->
-                <rect x="18" y="176" width="22" height="17" rx="2" fill="#b91c1c"/>
-                <rect x="27" y="176" width="4" height="17" fill="#fbbf24"/>
-                <rect x="70" y="178" width="18" height="15" rx="2" fill="#059669"/>
-                <rect x="77" y="178" width="4" height="15" fill="#ffffff"/>
-            </g>
+            <path d="M0,42 Q360,125 720,58 T1440,85" fill="none" stroke="url(#fioOuro)" stroke-width="1.5"/>
+            <path d="M0,95 Q420,25 840,105 T1440,55" fill="none" stroke="url(#fioOuro)" stroke-width="1"/>
         </svg>
     </div>
 
